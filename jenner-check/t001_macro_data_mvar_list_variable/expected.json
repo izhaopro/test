@@ -1,0 +1,19 @@
+{
+  "_captured_at": "2026-12-10T04:56:23.629770Z",
+  "_captured_run_id": "r_1b15f973d64c494da2aaf9f6a6c5f0a5",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: The data set WORK.TEMP_DSN has 3 observations and 4 variables.",
+    "NOTE: There were 3 observations read from the data set WORK.TEMP_DSN.",
+    "NOTE: The data set WORK.L_TEMP_DSN has 3 observations and 4 variables."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}

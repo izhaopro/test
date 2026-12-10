@@ -1,0 +1,7 @@
+{
+  "bundle": "t001_macro_data_mvar_list_variable",
+  "source_file": "Macro. Base-DATA, data_mvar_list_variable, from contents, 20210211.sas",
+  "source_blob_sha": "44f8f450d8da03a8df45e6b882cff91cb305f04a",
+  "source_commit": "99f4f3760ecf3e70e68474112b88854afd6eaf78",
+  "notes": "data_mvar_list_variable macro, unchanged, called on a 3-row inline dataset; collects the variable names from PROC CONTENTS into one macro variable and a listing dataset."
+}

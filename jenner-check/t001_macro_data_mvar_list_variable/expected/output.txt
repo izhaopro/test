@@ -1,0 +1,9 @@
+                                                   The Jenner System             04:56 Thursday, December 10, 2026     1
+
+                            Obs    varnum    varname    vartype    varlength    varlabel
+
+                             1        1      id            1           8
+                             2        2      age           1           8        Age in years
+                             3        3      sex           2           8
+                             4        4      weight        1           8        Weight (kg)
+
