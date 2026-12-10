@@ -1,0 +1,325 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          ****************************************************************************
+5          **PROJECT:
+6          **PROGRAM NAME:
+7          **PURPOSE:
+8          **LOCATION: izhaopro\
+9          ****************************************************************************
+10         **PROGRAMMED BY: izhaopro
+11         **CREATED ON:
+12         **INPUTS: See Code
+13         **OUTPUTS: See Code
+14         ****************************************************************************
+15         **COMMENTS:
+16         **HISTORY OF MODIFICATIONS:
+17         **    DATE:          PROGRAMMER:          CHANGE:
+18         ****************************************************************************;
+19
+20
+21         ********************************************************************************
+22         ********************************************************************************
+23         ********************************************************************************
+24         ********************************************************************************
+25         ****																		****
+26         ****								Comments								****
+27         ****																		****
+28         ********************************************************************************
+29         example
+30         ********************************************************************************;
+31         /*
+32         %data_mvar_list_variable(dsn=temp_dsn, output=list_var, mvarname=list_varname, symboltable=f, prefix_output=temp_, suffix_output=_test);
+33
+34
+35
+36
+37         data temp_dsn;
+38         	set subj_prvsq (keep=prvsq_: obs=0);
+39         	keep _NUMERIC_;
+40         run;
+41         data temp_dsn;
+42         	retain
+43         		eye	ord_eye_sx	nom_model	nom_model_paired
+44         		eye_sx_subj	eye_1st	eye_2nd	nom_model_1st	nom_model_2nd
+45         		visit_eye	visit_subj
+46         	;
+47         	merge attr_: (obs=0)	visit_: (obs=0);
+48         	keep
+49         		eye	ord_eye_sx	nom_model	nom_model_paired
+50         		eye_sx_subj	eye_1st	eye_2nd	nom_model_1st	nom_model_2nd
+51         		visit_eye	visit_subj
+52         	;
+53         run;
+54
+55         data _NULL_; *_NULL_;
+56         	mvarname = 'list_varname'; prefix_mvarname = ' '; suffix_mvarname = '_test';
+57         	call symputx(cats(prefix_mvarname, mvarname, suffix_mvarname), ' ', 'l');
+58         run;
+59         %data_mvar_list_variable(dsn=temp_dsn, symboltable=f, prefix_output=, suffix_output=_test);
+60         */
+61         ********************************************************************************
+62         example
+63         ********************************************************************************
+64         ****																		****
+65         ****								Comments								****
+66         ****																		****
+67         ********************************************************************************
+68         ********************************************************************************
+69         ********************************************************************************
+70         ********************************************************************************;
+71
+72
+73         /*		########
+74         	############
+75         ################
+76         ################
+77         		########
+78         		########
+79         		########
+80         		########
+81         		########
+82         		########
+83         		########
+84         		########
+85         		########
+86         		########
+87         ########################
+88         ########################*/
+89
+90
+91         %macro data_mvar_list_variable(dsn=, output=prop_var, mvarname=list_varname, symboltable=f
+92         	, prefix_output=, suffix_output=, prefix_mvarname=, suffix_mvarname=
+93         	, local_prefix_dataname=l_temp_, local_prefix_mvarname=l_temp_
+94         	);
+95         /*
+96         data _NULL_;
+97         	call symputx('dsn', 						'temp_dsn', 'l');
+98         	call symputx('output', 						'list_var', 'l');
+99         	call symputx('mvarname', 					'list_varname', 'l');
+100        	call symputx('symboltable', 				'f', 'l');
+101
+102        	call symputx('prefix_output', 				'', 'l');
+103        	call symputx('suffix_output', 				'', 'l');
+104        	call symputx('prefix_mvarname', 			'', 'l');
+105        	call symputx('suffix_mvarname', 			'', 'l');
+106        	call symputx('local_prefix_dataname', 		'l_temp_', 'l');
+107        	call symputx('local_prefix_mvarname', 		'l_temp_', 'l');
+108
+109        	call symputx('modifiers', 					'i', 'l');
+110        	call symputx('prefix_mvarname', 			'', 'l');
+111        	call symputx('suffix_mvarname', 			'', 'l');
+112
+113        	call symputx('list_varname', 				quote(symget('list_varname')), 'l');
+114        run;
+115
+116        %put _USER_;
+117        */
+118        	data _NULL_; *_NULL_;
+119        		dsn_libname = ifc(find(symget('dsn'), '.')=0, 'work', substrn(symget('dsn'), 1, find(symget('dsn'), '.')-1));
+120        		dsn = substrn(symget('dsn'), find(symget('dsn'), '.')+1, length(symget('dsn'))-find(symget('dsn'), '.'));
+121        		call symputx('dsn_libname', dsn_libname, 'l');
+122        		call symputx('dsn', dsn, 'l');
+123        	run;
+124        	data _NULL_; *_NULL_;
+125        		output = ifc(missing(symget('output')), symget('dsn'), symget('output'));
+126        		mvarname = ifc(missing(symget('mvarname')), output, symget('mvarname'));
+127        		prefix_mvarname = ifc(missing(symget('prefix_mvarname')), symget('prefix_output'), symget('prefix_mvarname'));
+128        		suffix_mvarname = ifc(missing(symget('suffix_mvarname')), symget('suffix_output'), symget('suffix_mvarname'));
+129        		call symputx('output', output, 'l');
+130        		call symputx('mvarname', mvarname, 'l');
+131        		call symputx('prefix_mvarname', prefix_mvarname, 'l');
+132        		call symputx('suffix_mvarname', suffix_mvarname, 'l');
+133        	run;
+134        	data &local_prefix_dataname.dsn;
+135        		set &dsn_libname..&dsn.;
+136        	run;
+137
+138
+139        	proc contents data=&local_prefix_dataname.dsn out=&local_prefix_dataname.1 varnum noprint;
+140        	run;
+141        	proc sort out=&local_prefix_dataname.2;
+142        		by VARNUM;
+143        	run;
+144        	data &local_prefix_dataname.3 (keep=varnum	varname	vartype	varlength	varlabel);
+145        		length varnum 8	varname$32	vartype 8	varlength 8	varlabel$256;
+146        		set &local_prefix_dataname.2;
+147        		varname = cats(NAME);
+148        		vartype = TYPE;
+149        		varlength = LENGTH;
+150        		varlabel = cats(LABEL);
+151        	run;
+152
+153        	data &prefix_output.&output.&suffix_output.;
+154        		set &local_prefix_dataname.3;
+155        	run;
+156        	proc datasets lib=work memtype=data nolist;
+157        		modify &prefix_output.&output.&suffix_output.;
+158        		attrib _ALL_ format= informat= label=' ';
+159        	run; quit;
+160
+161        	data _NULL_; *_NULL_;
+162        		length list_varname$32767;
+163        		retain list_varname;
+164        		set &prefix_output.&output.&suffix_output. (keep=varname) end=last;
+165        		list_varname = catx('	', list_varname, varname);
+166        		if last then call symputx(cats(symget('prefix_mvarname'), symget('mvarname'), symget('suffix_mvarname')), list_varname, symget('symboltable'));
+167        	run;
+168        /*	%put _USER_; */
+169        /*	%put _GLOBAL_; */
+170        	%put _LOCAL_;
+171
+172        	proc datasets lib=work memtype=data nolist;
+173        		delete &local_prefix_dataname.:;
+174        	run; quit;
+175        %mend data_mvar_list_variable;
+176
+177
+178        /*		########
+179        	################
+180          ########    ########
+181        ########		########
+182        ########		########
+183        				######
+184        			  ######
+185        			######
+186        		  ######
+187        		######
+188        	  ######
+189        	######
+190          ######
+191        ######
+192        ########################
+193        ########################*/
+194
+195
+196
+197
+198        /*		########
+199        	################
+200          ########	  ########
+201        ########		########
+202        ########		########
+203        				######
+204        			  ######
+205        		  ########
+206        		  ########
+207        			  ######
+208        				######
+209        ########		########
+210        ########		########
+211          ########	  ########
+212        	################
+213        		########*/
+214
+215
+216
+217
+218        data temp_dsn;
+219        	input id age sex $ weight;
+220        	label age='Age in years' weight='Weight (kg)';
+221        	datalines;
+225        ;
+226        run;
+
+NOTE: The data set WORK.TEMP_DSN has 3 observations and 4 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+227
+228        %data_mvar_list_variable(dsn=temp_dsn, output=list_var, mvarname=list_varname, symboltable=g);
+
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+
+NOTE: There were 3 observations read from the data set WORK.TEMP_DSN.
+NOTE: The data set WORK.L_TEMP_DSN has 3 observations and 4 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+NOTE: The data set WORK.L_TEMP_1 has 4 observations and 41 variables.
+NOTE: PROCEDURE CONTENTS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+NOTE: There were 4 observations read from the data set WORK.L_TEMP_1.
+NOTE: The data set WORK.L_TEMP_2 has 4 observations and 41 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+
+NOTE: There were 4 observations read from the data set WORK.L_TEMP_2.
+NOTE: The data set WORK.L_TEMP_3 has 4 observations and 5 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+
+NOTE: There were 4 observations read from the data set WORK.L_TEMP_3.
+NOTE: The data set WORK.LIST_VAR has 4 observations and 5 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+NOTE: MODIFY was successful for WORK.LIST_VAR.DATA.
+NOTE: PROCEDURE DATASETS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+
+NOTE: There were 4 observations read from the data set WORK.LIST_VAR.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+DATA_MVAR_LIST_VARIABLE DSN temp_dsn
+DATA_MVAR_LIST_VARIABLE DSN_LIBNAME work
+DATA_MVAR_LIST_VARIABLE LOCAL_PREFIX_DATANAME l_temp_
+DATA_MVAR_LIST_VARIABLE LOCAL_PREFIX_MVARNAME l_temp_
+DATA_MVAR_LIST_VARIABLE MVARNAME list_varname
+DATA_MVAR_LIST_VARIABLE OUTPUT list_var
+DATA_MVAR_LIST_VARIABLE PREFIX_MVARNAME
+DATA_MVAR_LIST_VARIABLE PREFIX_OUTPUT
+DATA_MVAR_LIST_VARIABLE SUFFIX_MVARNAME
+DATA_MVAR_LIST_VARIABLE SUFFIX_OUTPUT
+DATA_MVAR_LIST_VARIABLE SYMBOLTABLE g
+NOTE: Deleting WORK.L_TEMP_1 (memtype=DATA).
+NOTE: Deleting WORK.L_TEMP_2 (memtype=DATA).
+NOTE: Deleting WORK.L_TEMP_3 (memtype=DATA).
+NOTE: Deleting WORK.L_TEMP_DSN (memtype=DATA).
+NOTE: PROCEDURE DATASETS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+229        %put LIST=&list_varname;
+LIST=id	age	sex	weight
+230        proc print data=list_var; run;
+
+NOTE: There were 4 observations read from the data set WORK.LIST_VAR.
+NOTE: PROCEDURE PRINT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+

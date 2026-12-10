@@ -1,0 +1,34 @@
+                                                   The Jenner System             04:56 Thursday, December 10, 2026     1
+
+                    comb_              Drive
+     Obs    Type     type    Origin    Train    varnum    varname    varlabel                               _FREQ_
+
+       1    SUV       0                            1      MSRP       Manufacturer suggested retail price      12
+       2    SUV       0                            2      Invoice    Invoice price                            12
+       3    SUV       1                All         1      MSRP       Manufacturer suggested retail price       8
+       4    SUV       1                All         2      Invoice    Invoice price                             8
+       5    SUV       1                Front       1      MSRP       Manufacturer suggested retail price       4
+       6    SUV       1                Front       2      Invoice    Invoice price                             4
+       7    SUV       2      Asia                  1      MSRP       Manufacturer suggested retail price       2
+       8    SUV       2      Asia                  2      Invoice    Invoice price                             2
+       9    SUV       2      Europe                1      MSRP       Manufacturer suggested retail price       4
+      10    SUV       2      Europe                2      Invoice    Invoice price                             4
+      11    SUV       2      USA                   1      MSRP       Manufacturer suggested retail price       6
+      12    SUV       2      USA                   2      Invoice    Invoice price                             6
+
+
+     Obs     n        mean          std       median     min      max         lclm            uclm
+
+       1    12    35335.833333    5907.30    35180.0    27470    44690    31582.515126    39089.151541
+       2    12    31746.250000    5173.78    31657.5    24997    40171     28458.98779    35033.512210
+       3     8    36103.750000    6067.48    35690.0    27470    44690    31031.210343    41176.289657
+       4     8    32471.750000    5353.44    32294.5    24997    40171    27996.163243    36947.336757
+       5     4    33800.000000    6110.24    32517.5    28495    41670    24077.246752    43522.753248
+       6     4    30295.250000    5202.57    28940.0    26215    37086    22016.794814    38573.705186
+       7     2    37110.000000    6448.81    37110.0    32550    41670     -20830.2936    95050.293597
+       8     2    33190.500000    5509.07    33190.5    29295    37086    -16306.52055    82687.520550
+       9     4    39678.750000    5221.26    39617.5    34790    44690    31370.567781    47986.932219
+      10     4    35703.250000    4684.32    35492.5    31657    40171    28249.452741    43157.047259
+      11     6    31849.166667    4600.13    29977.5    27470    38585    27021.624226    36676.709107
+      12     6    28626.833333    3823.13    26832.0    24997    33954    24614.699354    32638.967313
+

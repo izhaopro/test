@@ -1,0 +1,7 @@
+{
+  "bundle": "t002_macro_means_stats",
+  "source_file": "Macro. Base-PROC, means_stats, 20210225.sas",
+  "source_blob_sha": "3dafeb7c8d977833fe47d1b554f7246a0b88b7e2",
+  "source_commit": "99f4f3760ecf3e70e68474112b88854afd6eaf78",
+  "notes": "means_stats macro, unchanged, called with the example from the file header on sashelp.cars; PROC MEANS over BY/CLASS combinations stacked into one dataset."
+}

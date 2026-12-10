@@ -1,0 +1,949 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          ****************************************************************************
+5          **PROJECT:
+6          **PROGRAM NAME:
+7          **PURPOSE:
+8          **LOCATION: izhaopro\
+9          ****************************************************************************
+10         **PROGRAMMED BY: izhaopro
+11         **CREATED ON:
+12         **INPUTS:
+13         **OUTPUTS:
+14         ****************************************************************************
+15         **COMMENTS:
+16         **HISTORY OF MODIFICATIONS:
+17         **    DATE:          PROGRAMMER:          CHANGE:
+18         ****************************************************************************;
+19
+20
+21         ********************************************************************************
+22         ********************************************************************************
+23         ********************************************************************************
+24         ********************************************************************************
+25         ****																		****
+26         ****								Comments								****
+27         ****																		****
+28         ********************************************************************************
+29         example
+30         ********************************************************************************;
+31         /*
+32         css=css	cv=cv	kurt=kurt	lclm=lclm	max=max	mean=mean	min=min	mode=mode	n=n
+33         nmiss=nmiss	range=range	skew=skew	std=std	stderr=stderr	sum=sum	sumwgt=sumwgt	uclm=uclm	uss=uss	var=var
+34         p1=p1	p5=p5	p10=p10	p20=p20	q1=q1	p30=p30	p40=p40	median=median
+35         p60=p60	p70=p70	q3=q3	p80=p80	p90=p90	p95=p95	p99=p99	qrange=qrange
+36         probt=probt	t=t
+37         */
+38         /*
+39         data sashelp_cars;
+40         	set sashelp.cars;
+41         run;
+42         data temp_dsn;
+43         	set sashelp_cars;
+44         	format _ALL_;
+45         	informat _ALL_;
+46         run;
+47         proc sort;
+48         	by Type;
+49         run;
+50
+51         %means_stats(dsn=temp_dsn, output=means, opt_means_missing=missing
+52         	, prefix_output=temp_, suffix_output=, prefix_mvarname=, suffix_mvarname=
+53         	, list_varname_by=Type
+54         	, list_varname_class=Origin	DriveTrain
+55         	, list_varname=MSRP	Invoice	EngineSize	Horsepower	MPG_City	MPG_Highway	Weight	Wheelbase	Length
+56         	, list_stats="n mean std median min max lclm uclm"
+57         	);
+58         */
+59         ********************************************************************************
+60         example
+61         ********************************************************************************
+62         ****																		****
+63         ****								Comments								****
+64         ****																		****
+65         ********************************************************************************
+66         ********************************************************************************
+67         ********************************************************************************
+68         ********************************************************************************;
+69
+70
+71         /*		########
+72         	############
+73         ################
+74         ################
+75         		########
+76         		########
+77         		########
+78         		########
+79         		########
+80         		########
+81         		########
+82         		########
+83         		########
+84         		########
+85         ########################
+86         ########################*/
+87
+88
+89         %macro means_stats(dsn=, dsn_1=, output=, mvarname=
+90         	, opt_means_missing=missing
+91         	, opt_class=
+92         	, symboltable=f, modifiers=i
+93         	, prefix_output=temp_, suffix_output=, prefix_mvarname=, suffix_mvarname=
+94         	, local_prefix_dataname=l0_tmp_, local_prefix_mvarname=l0_tmp_
+95         	, list_varname_by=
+96         	, list_varname_class=
+97         	, list_varname=
+98         	, list_stats=" "
+99         	);
+100        /*
+101        data _NULL_;
+102        	call symputx('dsn', 						'temp_dsn', 'l'); ****	temp_dsn;
+103        	call symputx('dsn_1', 						'', 'l'); ****	temp_lvl;
+104        	call symputx('output', 						'means', 'l');
+105        	call symputx('mvarname', 					'', 'l');
+106
+107        	call symputx('opt_means_missing', 			'missing', 'l'); ****	missing;
+108        	call symputx('opt_class', 					'', 'l'); ****	missing;
+109        	call symputx('symboltable', 				'f', 'l');
+110        	call symputx('modifiers', 					'i', 'l');
+111
+112        	call symputx('prefix_output', 				'temp_', 'l');
+113        	call symputx('suffix_output', 				'', 'l');
+114        	call symputx('prefix_mvarname', 			'', 'l');
+115        	call symputx('suffix_mvarname', 			'', 'l');
+116
+117        	call symputx('local_prefix_dataname', 		'l0_tmp_', 'l');
+118        	call symputx('local_prefix_mvarname', 		'l0_tmp_', 'l');
+119
+120        *	call symputx('list_varname_by', 			'Make', 'l');
+121        	call symputx('list_varname_by', 			'', 'l');
+122        	call symputx('list_varname_by', 			'Type', 'l');
+123        *	call symputx('list_varname_class', 			'Type	Origin	DriveTrain', 'l');
+124        	call symputx('list_varname_class', 			'Origin	DriveTrain', 'l');
+125        *	call symputx('list_varname_class', 			'', 'l');
+126        	call symputx('list_varname', 				'MSRP	Invoice	EngineSize	Horsepower	MPG_City	MPG_Highway	Weight	Wheelbase	Length', 'l');
+127
+128        *	call symputx('list_stats', 					'n mean std median min max lclm uclm', 'l');
+129        *	call symputx('list_stats', 					'n mean std p50=median min max lclm uclm', 'l');
+130        	call symputx('list_stats', 					quote('n mean= std p50=median min max lclm uclm'), 'l');
+131        *	call symputx('list_stats', 					quote(' '), 'l');
+132        run;
+133        %put _USER_;
+134        */
+135        	data _NULL_; *_NULL_	&local_prefix_dataname.1;
+136        		length
+137        			dsn_libname						 $32
+138        			dsn								 $32
+139        			dsn_1_libname					 $32
+140        			dsn_1							 $32
+141        			output							 $32
+142        			mvarname						 $32
+143        			prefix_mvarname					 $32
+144        			suffix_mvarname					 $32
+145        		;
+146
+147        		dsn_libname						 = ifc(find(symget('dsn'), '.')=0, 'work', substrn(symget('dsn'), 1, find(symget('dsn'), '.')-1));
+148        		dsn								 = substrn(symget('dsn'), find(symget('dsn'), '.')+1, length(symget('dsn'))-find(symget('dsn'), '.'));
+149        	*	dsn_1							 = cats(symget(vname(dsn_1)));
+150        		dsn_1_libname					 = ifc(find(symget('dsn_1'), '.')=0, 'work', substrn(symget('dsn_1'), 1, find(symget('dsn_1'), '.')-1));
+151        		dsn_1							 = substrn(symget('dsn_1'), find(symget('dsn_1'), '.')+1, length(symget('dsn_1'))-find(symget('dsn_1'), '.'));
+152        		output							 = ifc(missing(symget('output')), cats(symget('dsn'), '_freq'), symget('output'));
+153        		mvarname						 = ifc(missing(symget('mvarname')), output, symget('mvarname'));
+154        		prefix_mvarname					 = ifc(missing(symget('prefix_mvarname')), symget('prefix_output'), symget('prefix_mvarname'));
+155        		suffix_mvarname					 = ifc(missing(symget('suffix_mvarname')), symget('suffix_output'), symget('suffix_mvarname'));
+156
+157        		call symputx('dsn_libname', dsn_libname, 'l');
+158        		call symputx('dsn', dsn, 'l');
+159        		call symputx('dsn_1_libname', dsn_1_libname, 'l');
+160        		call symputx('dsn_1', dsn_1, 'l');
+161        		call symputx('output', output, 'l');
+162        		call symputx('mvarname', mvarname, 'l');
+163        		call symputx('prefix_mvarname', prefix_mvarname, 'l');
+164        		call symputx('suffix_mvarname', suffix_mvarname, 'l');
+165        	run;
+166        	data &local_prefix_dataname.dsn;
+167        		set &dsn_libname..&dsn.;
+168        	run;
+169        	*data &local_prefix_dataname.dsn_1;
+170        	*	set &dsn_1_libname..&dsn_1.;
+171        	*run;
+172
+173        	data _NULL_; *_NULL_	&local_prefix_dataname.1;
+174        		array arr_char_quote$32767
+175        			list_varname_by
+176        			list_varname_class
+177        			list_varname
+178        			list_stats
+179        		;
+180        		do over arr_char_quote;
+181        			arr_char_quote = cats(dequote(symget(vname(arr_char_quote))));
+182        			call symputx(cats(symget('local_prefix_mvarname'), vname(arr_char_quote)), arr_char_quote, 'l');
+183        		end;
+184        	run;
+185        	data _NULL_; return = dosubl('%put _USER_; '); run;
+186
+187
+188
+189
+190        	data _NULL_; *_NULL_	&local_prefix_dataname.1;
+191        		length
+192        			local_prefix_dataname			 $32767
+193        			local_prefix_mvarname			 $32767
+194
+195        			list_varname_by					 $32767
+196        		;
+197
+198        		array arr_char_kp
+199        			local_prefix_dataname
+200        			local_prefix_mvarname
+201        		;
+202        		do over arr_char_kp;
+203        			arr_char_kp = cats(symget(vname(arr_char_kp)));
+204        		end;
+205
+206        		array arr_char_local
+207        			list_varname_by
+208        		;
+209        		do over arr_char_local;
+210        			arr_char_local = cats(symget(cats(symget('local_prefix_mvarname'), vname(arr_char_local))));
+211        		end;
+212
+213        		if ^missing(list_varname_by) then do;
+214        			call execute('proc sort data='||cats(local_prefix_dataname)||'dsn; '); *proc sort data=l0_tmp_dsn;;
+215        			call execute('	by '||cats(list_varname_by)||'; '); *	by list_varname_by;
+216        			call execute('run; '); *run;
+217        		end;
+218        	run;
+219
+220
+221
+222
+223        	data &local_prefix_dataname.list_var; retain &list_varname.;
+224        		set &local_prefix_dataname.dsn (keep=&list_varname. obs=0);
+225        	run;
+226        	proc contents out=&local_prefix_dataname.list_var varnum noprint; run;
+227        	proc sort out=&local_prefix_dataname.list_var; by VARNUM; run;
+228        	data &local_prefix_dataname.list_var (keep=varnum	varname	vartype	varlength	varlabel);
+229        		length varnum 8	varname$32	vartype 8	varlength 8	varlabel$256;
+230        		set &local_prefix_dataname.list_var;
+231        		varname = cats(NAME); vartype = TYPE; varlength = LENGTH; varlabel = cats(LABEL);
+232        	run;
+233
+234        	data &local_prefix_dataname.list_var_class; retain &list_varname_class.;
+235        		set &local_prefix_dataname.dsn (keep=&list_varname_class. obs=0);
+236        	run;
+237        	proc contents out=&local_prefix_dataname.list_var_class varnum noprint; run;
+238        	proc sort out=&local_prefix_dataname.list_var_class; by VARNUM; run;
+239        	data &local_prefix_dataname.list_var_class (keep=varnum	varname	vartype	varlength	varlabel);
+240        		length varnum 8	varname$32	vartype 8	varlength 8	varlabel$256;
+241        		set &local_prefix_dataname.list_var_class;
+242        		varname = cats(NAME); vartype = TYPE; varlength = LENGTH; varlabel = cats(LABEL);
+243        	run;
+244        	data _NULL_; *_NULL_;
+245        		set &local_prefix_dataname.list_var_class end=last;
+246        		if last then call symputx(cats(symget('local_prefix_mvarname'), 'dim_var_class'), varnum, 'l');
+247        	run;
+248
+249        	data _NULL_; *_NULL_;
+250        		length list_varname$32767;
+251        		retain list_varname;
+252        		set &local_prefix_dataname.list_var (keep=varname) end=last;
+253        	*	list_varname = catx('	', list_varname, varname);
+254        		list_varname = catx(' ', list_varname, varname);
+255        		if last then call symputx(cats(symget('local_prefix_mvarname'), 'list_varname'), list_varname, 'l');
+256        	run;
+257        	%put _USER_;
+258        	data _NULL_; *_NULL_;
+259        		length stmt_means_by $32767;
+260
+261        		length list_varname_by$32767;
+262        		list_varname_by = cats(symget(cats(symget('local_prefix_mvarname'), vname(list_varname_by))));
+263        		stmt_means_by = ifc(missing(list_varname_by), stmt_means_by, 'by '||cats(list_varname_by));
+264
+265        		call symputx(cats(symget('local_prefix_mvarname'), 'stmt_means_by'), stmt_means_by, 'l');
+266        	run;
+267        	%put _USER_;
+268        	/*
+269        	css=css	cv=cv	kurt=kurt	lclm=lclm	max=max	mean=mean	min=min	mode=mode	n=n
+270        	nmiss=nmiss	range=range	skew=skew	std=std	stderr=stderr	sum=sum	sumwgt=sumwgt	uclm=uclm	uss=uss	var=var
+271        	p1=p1	p5=p5	p10=p10	p20=p20	q1=q1	p30=p30	p40=p40	median=median
+272        	p60=p60	p70=p70	q3=q3	p80=p80	p90=p90	p95=p95	p99=p99	qrange=qrange
+273        	probt=probt	t=t
+274        	*/
+275        	data _NULL_; *_NULL_;
+276        		length output_stats_spec$32767	list_stats$32767;
+277        		length stats_spec$256	stats_kw$32	stats_varname$32;
+278        		list_stats = cats(dequote(symget(cats(symget('local_prefix_mvarname'), 'list_stats'))));
+279
+280        		list_stats = ifc(^missing(list_stats), list_stats, '
+281        			css=css, cv=cv, kurt=kurt, lclm=lclm, max=max, mean=mean, min=min, mode=mode, n=n
+282        			, nmiss=nmiss, range=range, skew=skew, std=std, stderr=stderr, sum=sum, sumwgt=sumwgt, uclm=uclm, uss=uss, var=var
+283        			, p1=p1, p5=p5, p10=p10, p20=p20, q1=q1, p30=p30, p40=p40, median=median
+NOTE: The quoted string currently being processed has become more than 262 bytes long.  You might have unbalanced quotation marks.
+284        			, p60=p60, p70=p70, q3=q3, p80=p80, p90=p90, p95=p95, p99=p99, qrange=qrange
+285        			, probt=probt, t=t
+286        			'); ****	!!!!delimiter: use Space+Comma not Tab w/in macro!!!!;
+287        		list_stats = cats(list_stats);
+288        		do _N_=1 to countw(list_stats);
+289        			stats_spec = scan(list_stats, _N_, '	 ,', 'rs'); *delimiter: tab+space+comma;
+290        	*		stats_spec = scan(list_stats, _N_);
+291        			stats_kw = scan(stats_spec, 1, '=');
+292        			stats_varname = scan(stats_spec, 2, '=');
+293        			stats_varname = ifc(missing(stats_varname), stats_kw, stats_varname);
+294        			output_stats_spec = catx('	', output_stats_spec, cats(stats_kw, '=', stats_varname));
+295        			output;
+296        		end;
+297
+298        	/*	select; */
+299        	/*		when (missing(list_stats)) do; */
+300        	/*			output_stats_spec = '*/
+301        	/*				css=css	cv=cv	kurt=kurt	lclm=lclm	max=max	mean=mean	min=min	mode=mode	n=n*/
+302        	/*				nmiss=nmiss	range=range	skew=skew	std=std	stderr=stderr	sum=sum	sumwgt=sumwgt	uclm=uclm	uss=uss	var=var*/
+303        	/*				p1=p1	p5=p5	p10=p10	p20=p20	q1=q1	p30=p30	p40=p40	median=median*/
+304        	/*				p60=p60	p70=p70	q3=q3	p80=p80	p90=p90	p95=p95	p99=p99	qrange=qrange*/
+305        	/*				probt=probt	t=t*/
+306        	/*				'; */
+307        	/*			output; */
+308        	/*		end; */
+309        	/*		otherwise do _N_=1 to countw(list_stats); */
+310        	/*			stats_spec = scan(list_stats, _N_, '	 ,', 'rs'); *delimiter: tab+space+comma; */
+311        	/*			stats_kw = scan(stats_spec, 1, '='); */
+312        	/*			stats_varname = scan(stats_spec, 2, '='); */
+313        	/*			stats_varname = ifc(missing(stats_varname), stats_kw, stats_varname); */
+314        	/*			output_stats_spec = catx('	', output_stats_spec, cats(stats_kw, '=', stats_varname)); */
+315        	/*			output; */
+316        	/*		end; */
+317        	/*	end; */
+318        		call symputx(cats(symget('local_prefix_mvarname'), 'output_stats_spec'), output_stats_spec, 'l');
+319        	run;
+320        	%put _USER_;
+321
+322
+323
+324
+325        	data &local_prefix_dataname.comb_bin_var_class (drop=i); ****	combinations w/ repetition;
+326        		length comb_type 8;
+327        	*	array element[2] _temporary_ (0 1);
+328        		array element[2] _temporary_ (. 1);
+329        		array bin_var_class_[&&&local_prefix_mvarname.dim_var_class.];
+330
+331        	********************************************************************************
+332        	****								Comments								****
+333        	********************************************************************************
+334        	!!!!	if no CLASS variable
+335        	********************************************************************************;
+336        		if ^(countw(symget('list_varname_class'))=0);
+337        		if countw(symget('list_varname_class'))=0 then do;
+338        			drop bin_var_class_:;
+339        		end;
+340        	********************************************************************************
+341        	!!!!	if no CLASS variable
+342        	********************************************************************************
+343        	****								Comments								****
+344        	********************************************************************************;
+345
+346        		do _N_=0 to dim(element)**dim(bin_var_class_)-1;
+347        			do i=1 to dim(bin_var_class_);
+348        	*			bin_var_class_[i] = element[1+mod(int(_N_/(dim(element)**(i-1))), dim(element))];
+349        				bin_var_class_[dim(bin_var_class_)-i+1] = element[1+mod(int(_N_/(dim(element)**(i-1))), dim(element))];
+350        			end;
+351        			comb_type = _N_;
+352        			output;
+353        		end;
+354        	run;
+355
+356
+357        	/*
+358        	css=css	cv=cv	kurt=kurt	lclm=lclm	max=max	mean=mean	min=min	mode=mode	n=n
+359        	nmiss=nmiss	range=range	skew=skew	std=std	stderr=stderr	sum=sum	sumwgt=sumwgt	uclm=uclm	uss=uss	var=var
+360        	p1=p1	p5=p5	p10=p10	p20=p20	q1=q1	p30=p30	p40=p40	median=median
+361        	p60=p60	p70=p70	q3=q3	p80=p80	p90=p90	p95=p95	p99=p99	qrange=qrange
+362        	probt=probt	t=t
+363        	*/
+364        	data _NULL_; *_NULL_;
+365        		length code$32767;
+366        		set &local_prefix_dataname.list_var;
+367
+368        		length dsn$32	opt_means_missing$32	stmt_means_by$32767	list_varname_class$32767	output$32	output_stats_spec$32767;
+369        		dsn = cats(symget('local_prefix_dataname'), 'dsn');
+370        		opt_means_missing = cats(symget('opt_means_missing'));
+371        		stmt_means_by = symget(cats(symget('local_prefix_mvarname'), 'stmt_means_by'));
+372        		list_varname_class = symget(cats(symget('local_prefix_mvarname'), 'list_varname_class'));
+373        		output = cats(symget('local_prefix_dataname'), 'means', '_', varnum);
+374        		output_stats_spec = symget(cats(symget('local_prefix_mvarname'), 'output_stats_spec'));
+375
+376        		code =
+377        			'proc means data='||cats(dsn)||' '||cats(opt_means_missing)||' noprint; '
+378        				||cats(stmt_means_by)||'; '
+379        				||'class '||cats(list_varname_class)||'; '
+380        				||'var '||cats(varname)||'; '
+381        				||'output out='||cats(output)||' '||cats(output_stats_spec)||' / '||'noinherit'||'; '
+382        			||'run; '
+383        		;
+384        		call execute(code);
+385        	run;
+386        	data _NULL_; *_NULL_;
+387        		output = cats(symget('local_prefix_dataname'), 'means');
+388        		call execute('data '||cats(output)||'; ');
+389        		call execute('	length varnum 8; ');
+390        		call execute('	set ');
+391
+392        		call missing(last);
+393        		do until(last);
+394        			set &local_prefix_dataname.list_var end=last;
+395        			dsn = cats(symget('local_prefix_dataname'), 'means', '_', varnum);
+396        			bin_in = cats('in_', varnum);
+397        			call execute('		'||cats(dsn)||' (in='||cats(bin_in)||')');
+398        		end;
+399        		call execute('	; ');
+400
+401        		call missing(last);
+402        		do until(last);
+403        			set &local_prefix_dataname.list_var end=last;
+404        			bin_in = cats('in_', varnum);
+405        			call execute('	'||'if '||cats(bin_in)||' then varnum = '||cats(varnum)||'; ');
+406        		end;
+407        		call execute('run; ');
+408        		stop;
+409        	run;
+410
+411        	data &local_prefix_dataname.1;
+412        		retain &&&local_prefix_mvarname.list_varname_class.;
+413        		merge &local_prefix_dataname.list_var (keep=varnum	varname	varlabel)	&local_prefix_dataname.means;
+414        		by varnum;
+415        	run;
+416        	proc sort out=&local_prefix_dataname.2;
+417        		by _TYPE_	&&&local_prefix_mvarname.list_varname_class.	varnum;
+418        	run;
+419        	data &local_prefix_dataname.3;
+420        		merge &local_prefix_dataname.comb_bin_var_class	&local_prefix_dataname.2 (in=b rename=(_TYPE_=comb_type));
+421        		by comb_type;
+422        		if b;
+423        	run;
+424        	proc sort out=&local_prefix_dataname.4;
+425        		by &&&local_prefix_mvarname.list_varname_by.	comb_type	&&&local_prefix_mvarname.list_varname_class.	varnum;
+426        	run;
+427
+428
+429        	data &prefix_output.&output.&suffix_output.;
+430        		retain &&&local_prefix_mvarname.list_varname_by.;
+431        		set &local_prefix_dataname.4;
+432        	run;
+433        	proc datasets lib=work memtype=data nolist;
+434        		delete &local_prefix_dataname.:;
+435        		modify &prefix_output.&output.&suffix_output.;
+436        			attrib varnum	varname	varlabel label=' ';
+437        	run; quit;
+438        %mend means_stats;
+439
+440
+441        /*		########
+442        	################
+443          ########    ########
+444        ########		########
+445        ########		########
+446        				######
+447        			  ######
+448        			######
+449        		  ######
+450        		######
+451        	  ######
+452        	######
+453          ######
+454        ######
+455        ########################
+456        ########################*/
+457
+458
+459
+460
+461        /*		########
+462        	################
+463          ########	  ########
+464        ########		########
+465        ########		########
+466        				######
+467        			  ######
+468        		  ########
+469        		  ########
+470        			  ######
+471        				######
+472        ########		########
+473        ########		########
+474          ########	  ########
+475        	################
+476        		########*/
+477
+478
+479
+480
+481        data sashelp_cars;
+482        	set sashelp.cars;
+483        run;
+NOTE: SASHELP.CARS is a stand-in: its values are generated, not the documented 2004 model-year data.
+
+NOTE: There were 100 observations read from the data set SASHELP.CARS.
+NOTE: The data set WORK.SASHELP_CARS has 100 observations and 15 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+484        data temp_dsn;
+485        	set sashelp_cars;
+486        	format _ALL_;
+487        	informat _ALL_;
+488        run;
+
+NOTE: There were 100 observations read from the data set WORK.SASHELP_CARS.
+NOTE: The data set WORK.TEMP_DSN has 100 observations and 15 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+489        proc sort;
+490        	by Type;
+491        run;
+NOTE: There were 100 observations read from the data set WORK.TEMP_DSN.
+NOTE: The data set WORK.TEMP_DSN has 100 observations and 15 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.01 seconds
+      
+
+492
+493        %means_stats(dsn=temp_dsn, output=means, opt_means_missing=missing
+494        	, prefix_output=temp_, suffix_output=, prefix_mvarname=, suffix_mvarname=
+495        	, list_varname_by=Type
+496        	, list_varname_class=Origin	DriveTrain
+497        	, list_varname=MSRP	Invoice	EngineSize	Horsepower	MPG_City	MPG_Highway	Weight	Wheelbase	Length
+498        	, list_stats="n mean std median min max lclm uclm"
+499        	);
+
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+
+NOTE: There were 100 observations read from the data set WORK.TEMP_DSN.
+NOTE: The data set WORK.L0_TMP_DSN has 100 observations and 15 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+GLOBAL DSN temp_dsn
+GLOBAL DSN_1
+GLOBAL DSN_1_LIBNAME work
+GLOBAL DSN_LIBNAME work
+GLOBAL L0_TMP_LIST_STATS n mean std median min max lclm uclm
+GLOBAL L0_TMP_LIST_VARNAME MSRP	Invoice	EngineSize	Horsepower	MPG_City	MPG_Highway	Weight	Wheelbase	Length
+GLOBAL L0_TMP_LIST_VARNAME_BY Type
+GLOBAL L0_TMP_LIST_VARNAME_CLASS Origin	DriveTrain
+GLOBAL LIST_STATS "n mean std median min max lclm uclm"
+GLOBAL LIST_VARNAME MSRP	Invoice	EngineSize	Horsepower	MPG_City	MPG_Highway	Weight	Wheelbase	Length
+GLOBAL LIST_VARNAME_BY Type
+GLOBAL LIST_VARNAME_CLASS Origin	DriveTrain
+GLOBAL LOCAL_PREFIX_DATANAME l0_tmp_
+GLOBAL LOCAL_PREFIX_MVARNAME l0_tmp_
+GLOBAL MODIFIERS i
+GLOBAL MVARNAME means
+GLOBAL OPT_CLASS
+GLOBAL OPT_MEANS_MISSING missing
+GLOBAL OUTPUT means
+GLOBAL PREFIX_MVARNAME temp_
+GLOBAL PREFIX_OUTPUT temp_
+GLOBAL SUFFIX_MVARNAME
+GLOBAL SUFFIX_OUTPUT
+GLOBAL SYMBOLTABLE f
+
+NOTE: DATA statement used (Total process time):
+      real time           0.07 seconds
+      cpu time            0.07 seconds
+      
+
+1         +proc sort data=l0_tmp_dsn;
+2         +	by Type;
+3         +run;
+
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+NOTE: There were 100 observations read from the data set WORK.L0_TMP_DSN.
+NOTE: The data set WORK.L0_TMP_DSN has 100 observations and 15 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+
+NOTE: There were 0 observations read from the data set WORK.L0_TMP_DSN.
+NOTE: The data set WORK.L0_TMP_LIST_VAR has 0 observations and 9 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+NOTE: The data set WORK.L0_TMP_LIST_VAR has 9 observations and 41 variables.
+NOTE: PROCEDURE CONTENTS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+NOTE: There were 9 observations read from the data set WORK.L0_TMP_LIST_VAR.
+NOTE: The data set WORK.L0_TMP_LIST_VAR has 9 observations and 41 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+
+NOTE: There were 9 observations read from the data set WORK.L0_TMP_LIST_VAR.
+NOTE: The data set WORK.L0_TMP_LIST_VAR has 9 observations and 5 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+
+NOTE: There were 0 observations read from the data set WORK.L0_TMP_DSN.
+NOTE: The data set WORK.L0_TMP_LIST_VAR_CLASS has 0 observations and 2 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+NOTE: The data set WORK.L0_TMP_LIST_VAR_CLASS has 2 observations and 41 variables.
+NOTE: PROCEDURE CONTENTS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+NOTE: There were 2 observations read from the data set WORK.L0_TMP_LIST_VAR_CLASS.
+NOTE: The data set WORK.L0_TMP_LIST_VAR_CLASS has 2 observations and 41 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+
+NOTE: There were 2 observations read from the data set WORK.L0_TMP_LIST_VAR_CLASS.
+NOTE: The data set WORK.L0_TMP_LIST_VAR_CLASS has 2 observations and 5 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+
+NOTE: There were 2 observations read from the data set WORK.L0_TMP_LIST_VAR_CLASS.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+
+NOTE: There were 9 observations read from the data set WORK.L0_TMP_LIST_VAR.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+MEANS_STATS DSN temp_dsn
+MEANS_STATS DSN_1
+MEANS_STATS DSN_1_LIBNAME work
+MEANS_STATS DSN_LIBNAME work
+MEANS_STATS L0_TMP_DIM_VAR_CLASS 2
+MEANS_STATS L0_TMP_LIST_STATS n mean std median min max lclm uclm
+MEANS_STATS L0_TMP_LIST_VARNAME MSRP Invoice EngineSize Horsepower MPG_City MPG_Highway Weight Wheelbase Length
+MEANS_STATS L0_TMP_LIST_VARNAME_BY Type
+MEANS_STATS L0_TMP_LIST_VARNAME_CLASS Origin	DriveTrain
+MEANS_STATS LIST_STATS "n mean std median min max lclm uclm"
+MEANS_STATS LIST_VARNAME MSRP	Invoice	EngineSize	Horsepower	MPG_City	MPG_Highway	Weight	Wheelbase	Length
+MEANS_STATS LIST_VARNAME_BY Type
+MEANS_STATS LIST_VARNAME_CLASS Origin	DriveTrain
+MEANS_STATS LOCAL_PREFIX_DATANAME l0_tmp_
+MEANS_STATS LOCAL_PREFIX_MVARNAME l0_tmp_
+MEANS_STATS MODIFIERS i
+MEANS_STATS MVARNAME means
+MEANS_STATS OPT_CLASS
+MEANS_STATS OPT_MEANS_MISSING missing
+MEANS_STATS OUTPUT means
+MEANS_STATS PREFIX_MVARNAME temp_
+MEANS_STATS PREFIX_OUTPUT temp_
+MEANS_STATS SUFFIX_MVARNAME
+MEANS_STATS SUFFIX_OUTPUT
+MEANS_STATS SYMBOLTABLE f
+
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+MEANS_STATS DSN temp_dsn
+MEANS_STATS DSN_1
+MEANS_STATS DSN_1_LIBNAME work
+MEANS_STATS DSN_LIBNAME work
+MEANS_STATS L0_TMP_DIM_VAR_CLASS 2
+MEANS_STATS L0_TMP_LIST_STATS n mean std median min max lclm uclm
+MEANS_STATS L0_TMP_LIST_VARNAME MSRP Invoice EngineSize Horsepower MPG_City MPG_Highway Weight Wheelbase Length
+MEANS_STATS L0_TMP_LIST_VARNAME_BY Type
+MEANS_STATS L0_TMP_LIST_VARNAME_CLASS Origin	DriveTrain
+MEANS_STATS L0_TMP_STMT_MEANS_BY by Type
+MEANS_STATS LIST_STATS "n mean std median min max lclm uclm"
+MEANS_STATS LIST_VARNAME MSRP	Invoice	EngineSize	Horsepower	MPG_City	MPG_Highway	Weight	Wheelbase	Length
+MEANS_STATS LIST_VARNAME_BY Type
+MEANS_STATS LIST_VARNAME_CLASS Origin	DriveTrain
+MEANS_STATS LOCAL_PREFIX_DATANAME l0_tmp_
+MEANS_STATS LOCAL_PREFIX_MVARNAME l0_tmp_
+MEANS_STATS MODIFIERS i
+MEANS_STATS MVARNAME means
+MEANS_STATS OPT_CLASS
+MEANS_STATS OPT_MEANS_MISSING missing
+MEANS_STATS OUTPUT means
+MEANS_STATS PREFIX_MVARNAME temp_
+MEANS_STATS PREFIX_OUTPUT temp_
+MEANS_STATS SUFFIX_MVARNAME
+MEANS_STATS SUFFIX_OUTPUT
+MEANS_STATS SYMBOLTABLE f
+
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+MEANS_STATS DSN temp_dsn
+MEANS_STATS DSN_1
+MEANS_STATS DSN_1_LIBNAME work
+MEANS_STATS DSN_LIBNAME work
+MEANS_STATS L0_TMP_DIM_VAR_CLASS 2
+MEANS_STATS L0_TMP_LIST_STATS n mean std median min max lclm uclm
+MEANS_STATS L0_TMP_LIST_VARNAME MSRP Invoice EngineSize Horsepower MPG_City MPG_Highway Weight Wheelbase Length
+MEANS_STATS L0_TMP_LIST_VARNAME_BY Type
+MEANS_STATS L0_TMP_LIST_VARNAME_CLASS Origin	DriveTrain
+MEANS_STATS L0_TMP_OUTPUT_STATS_SPEC n=n	mean=mean	std=std	median=median	min=min	max=max	lclm=lclm	uclm=uclm
+MEANS_STATS L0_TMP_STMT_MEANS_BY by Type
+MEANS_STATS LIST_STATS "n mean std median min max lclm uclm"
+MEANS_STATS LIST_VARNAME MSRP	Invoice	EngineSize	Horsepower	MPG_City	MPG_Highway	Weight	Wheelbase	Length
+MEANS_STATS LIST_VARNAME_BY Type
+MEANS_STATS LIST_VARNAME_CLASS Origin	DriveTrain
+MEANS_STATS LOCAL_PREFIX_DATANAME l0_tmp_
+MEANS_STATS LOCAL_PREFIX_MVARNAME l0_tmp_
+MEANS_STATS MODIFIERS i
+MEANS_STATS MVARNAME means
+MEANS_STATS OPT_CLASS
+MEANS_STATS OPT_MEANS_MISSING missing
+MEANS_STATS OUTPUT means
+MEANS_STATS PREFIX_MVARNAME temp_
+MEANS_STATS PREFIX_OUTPUT temp_
+MEANS_STATS SUFFIX_MVARNAME
+MEANS_STATS SUFFIX_OUTPUT
+MEANS_STATS SYMBOLTABLE f
+
+NOTE: The data set WORK.L0_TMP_COMB_BIN_VAR_CLASS has 4 observations and 1 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+1         +proc means data=l0_tmp_dsn missing noprint; by Type; class Origin	DriveTrain; var MSRP; output out=l0_tmp_means_1 n=n	mean=mean	std=std	median=median	min=min	max=max	lclm=lclm	uclm=uclm / noinherit; run;
+2         +proc means data=l0_tmp_dsn missing noprint; by Type; class Origin	DriveTrain; var Invoice; output out=l0_tmp_means_2 n=n	mean=mean	std=std	median=median	min=min	max=max	lclm=lclm	uclm=uclm / noinherit; run;
+3         +proc means data=l0_tmp_dsn missing noprint; by Type; class Origin	DriveTrain; var EngineSize; output out=l0_tmp_means_3 n=n	mean=mean	std=std	median=median	min=min	max=max	lclm=lclm	uclm=uclm / noinherit; run;
+4         +proc means data=l0_tmp_dsn missing noprint; by Type; class Origin	DriveTrain; var Horsepower; output out=l0_tmp_means_4 n=n	mean=mean	std=std	median=median	min=min	max=max	lclm=lclm	uclm=uclm / noinherit; run;
+5         +proc means data=l0_tmp_dsn missing noprint; by Type; class Origin	DriveTrain; var MPG_City; output out=l0_tmp_means_5 n=n	mean=mean	std=std	median=median	min=min	max=max	lclm=lclm	uclm=uclm / noinherit; run;
+6         +proc means data=l0_tmp_dsn missing noprint; by Type; class Origin	DriveTrain; var MPG_Highway; output out=l0_tmp_means_6 n=n	mean=mean	std=std	median=median	min=min	max=max	lclm=lclm	uclm=uclm / noinherit; run;
+7         +proc means data=l0_tmp_dsn missing noprint; by Type; class Origin	DriveTrain; var Weight; output out=l0_tmp_means_7 n=n	mean=mean	std=std	median=median	min=min	max=max	lclm=lclm	uclm=uclm / noinherit; run;
+8         +proc means data=l0_tmp_dsn missing noprint; by Type; class Origin	DriveTrain; var Wheelbase; output out=l0_tmp_means_8 n=n	mean=mean	std=std	median=median	min=min	max=max	lclm=lclm	uclm=uclm / noinherit; run;
+9         +proc means data=l0_tmp_dsn missing noprint; by Type; class Origin	DriveTrain; var Length; output out=l0_tmp_means_9 n=n	mean=mean	std=std	median=median	min=min	max=max	lclm=lclm	uclm=uclm / noinherit; run;
+
+NOTE: There were 9 observations read from the data set WORK.L0_TMP_LIST_VAR.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+NOTE: The data set WORK.L0_TMP_MEANS_1 has 54 observations and 13 variables.
+NOTE: PROCEDURE MEANS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+NOTE: The data set WORK.L0_TMP_MEANS_2 has 54 observations and 13 variables.
+NOTE: PROCEDURE MEANS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+NOTE: The data set WORK.L0_TMP_MEANS_3 has 54 observations and 13 variables.
+NOTE: PROCEDURE MEANS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+NOTE: The data set WORK.L0_TMP_MEANS_4 has 54 observations and 13 variables.
+NOTE: PROCEDURE MEANS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+NOTE: The data set WORK.L0_TMP_MEANS_5 has 54 observations and 13 variables.
+NOTE: PROCEDURE MEANS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+NOTE: The data set WORK.L0_TMP_MEANS_6 has 54 observations and 13 variables.
+NOTE: PROCEDURE MEANS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+NOTE: The data set WORK.L0_TMP_MEANS_7 has 54 observations and 13 variables.
+NOTE: PROCEDURE MEANS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+NOTE: The data set WORK.L0_TMP_MEANS_8 has 54 observations and 13 variables.
+NOTE: PROCEDURE MEANS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+NOTE: The data set WORK.L0_TMP_MEANS_9 has 54 observations and 13 variables.
+NOTE: PROCEDURE MEANS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+1         +data l0_tmp_means;
+2         +	length varnum 8;
+3         +	set
+4         +		l0_tmp_means_1 (in=in_1)
+5         +		l0_tmp_means_2 (in=in_2)
+6         +		l0_tmp_means_3 (in=in_3)
+7         +		l0_tmp_means_4 (in=in_4)
+8         +		l0_tmp_means_5 (in=in_5)
+9         +		l0_tmp_means_6 (in=in_6)
+10        +		l0_tmp_means_7 (in=in_7)
+11        +		l0_tmp_means_8 (in=in_8)
+12        +		l0_tmp_means_9 (in=in_9)
+13        +	;
+14        +	if in_1 then varnum = 1;
+15        +	if in_2 then varnum = 2;
+16        +	if in_3 then varnum = 3;
+17        +	if in_4 then varnum = 4;
+18        +	if in_5 then varnum = 5;
+19        +	if in_6 then varnum = 6;
+20        +	if in_7 then varnum = 7;
+21        +	if in_8 then varnum = 8;
+22        +	if in_9 then varnum = 9;
+23        +run;
+
+NOTE: There were 9 observations read from the data set WORK.L0_TMP_LIST_VAR.
+NOTE: There were 9 observations read from the data set WORK.L0_TMP_LIST_VAR.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+
+NOTE: There were 54 observations read from the data set WORK.L0_TMP_MEANS_1.
+NOTE: There were 54 observations read from the data set WORK.L0_TMP_MEANS_2.
+NOTE: There were 54 observations read from the data set WORK.L0_TMP_MEANS_3.
+NOTE: There were 54 observations read from the data set WORK.L0_TMP_MEANS_4.
+NOTE: There were 54 observations read from the data set WORK.L0_TMP_MEANS_5.
+NOTE: There were 54 observations read from the data set WORK.L0_TMP_MEANS_6.
+NOTE: There were 54 observations read from the data set WORK.L0_TMP_MEANS_7.
+NOTE: There were 54 observations read from the data set WORK.L0_TMP_MEANS_8.
+NOTE: There were 54 observations read from the data set WORK.L0_TMP_MEANS_9.
+NOTE: The data set WORK.L0_TMP_MEANS has 486 observations and 14 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.04 seconds
+      cpu time            0.04 seconds
+      
+
+
+NOTE: There were 9 observations read from the data set WORK.L0_TMP_LIST_VAR.
+NOTE: There were 100 observations read from the data set WORK.L0_TMP_MEANS.
+NOTE: The data set WORK.L0_TMP_1 has 107 observations and 16 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+NOTE: There were 100 observations read from the data set WORK.L0_TMP_1.
+NOTE: The data set WORK.L0_TMP_2 has 100 observations and 16 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+
+NOTE: There were 4 observations read from the data set WORK.L0_TMP_COMB_BIN_VAR_CLASS.
+NOTE: There were 100 observations read from the data set WORK.L0_TMP_2.
+NOTE: The data set WORK.L0_TMP_3 has 100 observations and 16 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+NOTE: There were 100 observations read from the data set WORK.L0_TMP_3.
+NOTE: The data set WORK.L0_TMP_4 has 100 observations and 16 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+
+NOTE: There were 100 observations read from the data set WORK.L0_TMP_4.
+NOTE: The data set WORK.TEMP_MEANS has 100 observations and 16 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+NOTE: Deleting WORK.L0_TMP_1 (memtype=DATA).
+NOTE: Deleting WORK.L0_TMP_2 (memtype=DATA).
+NOTE: Deleting WORK.L0_TMP_3 (memtype=DATA).
+NOTE: Deleting WORK.L0_TMP_4 (memtype=DATA).
+NOTE: Deleting WORK.L0_TMP_COMB_BIN_VAR_CLASS (memtype=DATA).
+NOTE: Deleting WORK.L0_TMP_DSN (memtype=DATA).
+NOTE: Deleting WORK.L0_TMP_LIST_VAR (memtype=DATA).
+NOTE: Deleting WORK.L0_TMP_LIST_VAR_CLASS (memtype=DATA).
+NOTE: Deleting WORK.L0_TMP_MEANS (memtype=DATA).
+NOTE: Deleting WORK.L0_TMP_MEANS_1 (memtype=DATA).
+NOTE: Deleting WORK.L0_TMP_MEANS_2 (memtype=DATA).
+NOTE: Deleting WORK.L0_TMP_MEANS_3 (memtype=DATA).
+NOTE: Deleting WORK.L0_TMP_MEANS_4 (memtype=DATA).
+NOTE: Deleting WORK.L0_TMP_MEANS_5 (memtype=DATA).
+NOTE: Deleting WORK.L0_TMP_MEANS_6 (memtype=DATA).
+NOTE: Deleting WORK.L0_TMP_MEANS_7 (memtype=DATA).
+NOTE: Deleting WORK.L0_TMP_MEANS_8 (memtype=DATA).
+NOTE: Deleting WORK.L0_TMP_MEANS_9 (memtype=DATA).
+NOTE: MODIFY was successful for WORK.TEMP_MEANS.DATA.
+NOTE: PROCEDURE DATASETS used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+500        proc print data=temp_means(obs=12); run;
+
+NOTE: There were 12 observations read from the data set WORK.TEMP_MEANS.
+NOTE: PROCEDURE PRINT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
